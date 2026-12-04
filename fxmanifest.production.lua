@@ -12,6 +12,7 @@ ui_page 'build/ui/index.html'
 
 shared_script 'script.lua'
 shared_script 'run.lua'
+shared_script 'mcp.lua'
 
 client_script 'build/client.js'
 server_script 'build/server.js'

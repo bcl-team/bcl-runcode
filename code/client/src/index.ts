@@ -1,6 +1,7 @@
 import { emitNUI, onNUI } from './ui';
 import { TConsoleOutput } from '@lib/shared';
 import './runner';
+import './mcp';
 
 const commandName = 'toggleEditor';
 

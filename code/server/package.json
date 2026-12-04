@@ -5,7 +5,8 @@
   "license": "MIT",
   "scripts": {
     "build": "node build.mjs",
-    "dev": "yarn build --watch"
+    "dev": "yarn build --watch",
+    "test": "node test/mcp-smoke.mjs"
   },
   "dependencies": {
     "@lib/shared": "^0.0.1"

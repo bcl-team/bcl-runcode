@@ -11,6 +11,14 @@ const AsyncFunction = Object.getPrototypeOf(async function () {
   /**/
 }).constructor;
 
+/** `result` is set when `ok`, `error` otherwise. */
+export type TExecutionResult = { ok: boolean; result?: unknown; error?: unknown };
+
+export type TExecuteOptions = {
+  /** Do not print the result / error into the script console, only return it. */
+  silent?: boolean;
+};
+
 interface IScriptEvents {
   out: (type: TConsoleOutput) => void;
   error: (error: Error) => void;
@@ -39,7 +47,7 @@ export class Script {
     this._globals.waitUntil = waitUntil;
   }
 
-  public async execute(code: string): Promise<void> {
+  public async execute(code: string, options: TExecuteOptions = {}): Promise<TExecutionResult> {
     try {
       const contextKeys = Object.keys(this._context);
       const contextValues = Object.values(this._context);
@@ -49,10 +57,16 @@ export class Script {
       const scriptDefinitions = [...contextKeys, ...globalsKeys, 'console', code];
       const scriptImplementations = [...contextValues, ...globalsValues, this._console];
       const res = await new AsyncFunction(...scriptDefinitions)(...scriptImplementations);
-      this._console.log('Result:', res);
+      if (!options.silent) {
+        this._console.log('Result:', res);
+      }
+      return { ok: true, result: res };
     } catch (e) {
-      this._console.error(e);
+      if (!options.silent) {
+        this._console.error(e);
+      }
       this._events.error.forEach((handler) => handler(e));
+      return { ok: false, error: e };
     }
   }
 
@@ -63,7 +77,7 @@ export class Script {
 
   private static _getTs(): string {
     const date = new Date();
-    return `${date.getHours()}:${date.getMinutes()}:${date.getSeconds()}`;
+    return [date.getHours(), date.getMinutes(), date.getSeconds()].map((x) => x.toString().padStart(2, '0')).join(':');
   }
 
   private static _patchConsole(script: Script): Record<string, Function> {
